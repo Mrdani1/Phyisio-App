@@ -282,7 +282,7 @@ function evo(p,t,all){const lg=t.uni?[['L','Izquierdo'],['R','Derecho']]:[['G','
 const sideChips=()=>`<div class="dirs">${[['','Ambos lados'],['L','Izquierdo'],['R','Derecho']].map(([k,n])=>`<button class="${(V.cs||'')===k?'':'alt'}" data-a="cs" data-s="${k}">${n}</button>`).join('')}</div>`;
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const tags=()=>[...new Set([...DX,...(S.tags||[]),...S.patients.map(p=>p.dx).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'es'));
-function sug(){const i=$('f_d'),b=$('f_s');if(!i||!b)return;const q=nz(i.value),all=tags(),m=all.filter(t=>!q||nz(t).includes(q)).slice(0,8);
+function sug(){const i=$('f_d'),b=$('f_sg');if(!i||!b)return;const q=nz(i.value),all=tags(),m=all.filter(t=>!q||nz(t).includes(q)).slice(0,8);
  let h=m.map(t=>`<button type="button" class="sg" data-a="pick" data-v="${esc(t)}">${esc(t)}</button>`).join('');
  if(q&&!all.some(t=>nz(t)===q))h+=`<button type="button" class="sg mk" data-a="mk">+ Crear etiqueta «${esc(i.value.trim())}»</button>`;
  b.innerHTML=h;b.style.display=h?'block':'none'}
@@ -342,7 +342,7 @@ function vP(){return `<div class="hd"><div><div class="eye">Fisioterapia</div><h
 <button class="go" data-a="np">+ Nuevo paciente</button>`}
 function plist(){const q=V.q.toLowerCase(),ps=S.patients.filter(p=>p.name.toLowerCase().includes(q)&&(!V.qd||p.dx===V.qd));
  return ps.length?ps.map(p=>`<div class="card tap pc" data-a="op" data-id="${p.id}"><span class="av">${esc(p.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</span><div class="grow"><b class="nm">${esc(p.name)}</b>
-<div class="mut">${p.age?esc(p.age)+' años · ':''}${esc(p.dx)||'Sin diagnóstico'}</div><span class="chip">Lado afectado: ${SIDE[p.side]}</span></div><span class="chev">›</span></div>`).join(''):'<p class="mut c">Aún no hay pacientes. Pulsa “+ Paciente” para crear el primero.</p>'}
+<div class="mut">${p.age?esc(p.age)+' años · ':''}${esc(p.dx)||'Sin diagnóstico'}</div><span class="chip">Lado afectado: ${SIDE[p.side]||'Sin indicar'}</span></div><span class="chev">›</span></div>`).join(''):'<p class="mut c">Aún no hay pacientes. Pulsa “+ Paciente” para crear el primero.</p>'}
 
 function vRg(){const p=P(V.pid);
  const cards=(p.tests||[]).map(tid=>{const t=T(tid);if(!t||t.reg!==V.reg)return '';const rs=tr(p.id,tid);
@@ -355,7 +355,7 @@ function vPt(){const p=P(V.pid);
  const cards=Object.entries(RG).map(([k,n])=>{const ts=(p.tests||[]).map(T).filter(t=>t&&t.reg===k),ev=ts.filter(t=>tr(p.id,t.id).length).length;
   return `<div class="card tap" data-a="rg" data-r="${k}"><div class="row sp"><b class="ct">${n}</b><span class="chip" style="margin:0">${ts.length} activos</span></div><div class="mut">${ev} evaluados</div></div>`}).join('');
  return `${bc()}<div class="hd"><h1>${esc(p.name)}</h1><button class="alt sm" data-a="ep" data-id="${p.id}">Editar</button></div>
-<div class="mut">${p.age?esc(p.age)+' años · ':''}${esc(p.dx)}</div><div class="c"><span class="chip">Lado afectado: ${SIDE[p.side]}</span></div>${p.notes?`<p class="mut">${esc(p.notes)}</p>`:''}<h2>Región corporal</h2>${cards}${promsBlock(p)}`}
+<div class="mut">${p.age?esc(p.age)+' años · ':''}${esc(p.dx)}</div><div class="c"><span class="chip">Lado afectado: ${SIDE[p.side]||'Sin indicar'}</span></div>${p.notes?`<p class="mut">${esc(p.notes)}</p>`:''}<h2>Región corporal</h2>${cards}${promsBlock(p)}`}
 
 function saveEva(){let n=0;[['eva0','eva_a'],['eva1','eva_d']].forEach(([k,id])=>{const e=$(id),v=e?parseFloat(e.value.replace(',','.')):NaN;if(v>=0&&v<=10){PR().push({id:uid(),pid:V.pid,k,tid:V.tid,date:V.date,val:v,ts:Date.now()});n++}});if(n)persist();return n}
 function evaList(p,t){const a=PR().filter(x=>x.pid===p.id&&x.tid===t.id&&(x.k==='eva0'||x.k==='eva1')).sort((x,y)=>y.date.localeCompare(x.date)||(y.ts||0)-(x.ts||0));
@@ -398,7 +398,7 @@ function chart(all,t,sd){const ds=[...new Set(all.map(r=>r.date))].sort();
 
 const fld=(l,id,v,ty)=>`<label>${l}</label><input id="${id}" ${ty||''} value="${esc(v)}">`;
 const mHead=(t)=>`<div class="row sp"><h1>${t}</h1><button class="x" data-a="cl">×</button></div>`;
-function mPatient(p){p=p||{side:'R'};return mHead(p.id?'Editar paciente':'Nuevo paciente')+fld('Nombre','f_n',p.name||'')+fld('Edad','f_a',p.age||'','type="number" inputmode="numeric"')+`<label>Diagnóstico / lesión</label><input id="f_d" autocomplete="off" placeholder="Escribe y elige una etiqueta" value="${esc(p.dx||'')}"><div id="f_s" class="sugs"></div>`+
+function mPatient(p){p=p||{side:'R'};return mHead(p.id?'Editar paciente':'Nuevo paciente')+fld('Nombre','f_n',p.name||'')+fld('Edad','f_a',p.age||'','type="number" inputmode="numeric"')+`<label>Diagnóstico / lesión</label><input id="f_d" autocomplete="off" placeholder="Escribe y elige una etiqueta" value="${esc(p.dx||'')}"><div id="f_sg" class="sugs"></div>`+
 `<label>Lado afectado</label><select id="f_s">${Object.entries(SIDE).map(([k,v])=>`<option value="${k}"${k===p.side?' selected':''}>${v}</option>`).join('')}</select>
 <label>Notas clínicas</label><textarea id="f_t">${esc(p.notes||'')}</textarea><button class="go" data-a="sp" data-id="${p.id||''}">Guardar paciente</button>`+
 (p.id?`<div style="height:10px"></div><button class="go alt" data-a="dp" data-id="${p.id}">Eliminar paciente</button>`:'')}
@@ -422,12 +422,20 @@ function mData(){return mHead('Copia de seguridad')+`<div class="cols"><button c
 <div class="cols"><button class="alt sm" data-a="cp">Copiar</button><button class="sm" data-a="im">Importar JSON</button></div>
 <label style="display:block;margin-top:10px">O elige un archivo .json</label><input type="file" id="fl" accept=".json,application/json">`}
 
-function render(){armed=0;if(V.v==='p'&&V.qd&&!S.patients.some(p=>p.dx===V.qd))V.qd='';$('app').innerHTML=V.v==='p'?vP():V.v==='pt'?vPt():V.v==='rg'?vRg():vT();const m=$('modal');m.innerHTML=M?`<div>${M}</div>`:'';m.style.display=M?'flex':'none'}
+let lastKey='',restoring=false,codOpen=false;
+const snap=()=>({v:V.v,pid:V.pid,reg:V.reg,tid:V.tid}),navKey=()=>[V.v,V.pid,V.reg,V.tid,M?1:0].join('|');
+function navSync(){const k=navKey();
+ if(!restoring&&k!==lastKey){const a=lastKey.split('|'),b=k.split('|');
+  if(a[4]==='1'&&b[4]==='0'&&a.slice(0,4).join()===b.slice(0,4).join()){lastKey=k;try{history.back()}catch(e){}return}
+  try{history.pushState({s:snap(),m:M?1:0},'')}catch(e){}}
+ lastKey=k}
+function codClose(){const o=$('cod');o.innerHTML='';o.style.display='none';codOpen=false}
+function render(){armed=0;if(V.v==='p'&&V.qd&&!S.patients.some(p=>p.dx===V.qd))V.qd='';$('app').innerHTML=V.v==='p'?vP():V.v==='pt'?vPt():V.v==='rg'?vRg():vT();const m=$('modal');m.innerHTML=M?`<div>${M}</div>`:'';m.style.display=M?'flex':'none';navSync()}
 const fv=id=>$(id).value.trim();
 const act={
  op(d){V={v:'pt',pid:d.id};render()},
- pick(d){$('f_d').value=d.v;$('f_s').style.display='none'},
- mk(){const v=$('f_d').value.trim();if(!v)return;S.tags=S.tags||[];const ex=tags().find(t=>nz(t)===nz(v));if(!ex){S.tags.push(v);persist()}$('f_d').value=ex||v;$('f_s').style.display='none'},
+ pick(d){$('f_d').value=d.v;$('f_sg').style.display='none'},
+ mk(){const v=$('f_d').value.trim();if(!v)return;S.tags=S.tags||[];const ex=tags().find(t=>nz(t)===nz(v));if(!ex){S.tags.push(v);persist()}$('f_d').value=ex||v;$('f_sg').style.display='none'},
  tpm(){V.pm=!V.pm;render()},
  qs(d){const x=qcalc(d.k);if(x==null)return;PR().push({id:uid(),pid:V.pid,k:d.k,date:$('pd').value||today(),val:x,ts:Date.now(),ans:[...document.querySelectorAll('#qf select')].map(s=>s.value)});persist();M='';render()},
  sveva(){if(!saveEva()){$('eva_a').focus();return}render()},
@@ -448,8 +456,8 @@ const act={
  cdt(d){if(cd.run){cd.run=false;render();return}cd={run:true,end:performance.now()+d.s*1000,b:0};beep(660,150);render()},
  go(d){cd.run=false;tm={run:false,t0:0,el:0};V=d.to==='p'?{v:'p',q:''}:d.to==='pt'?{v:'pt',pid:V.pid}:{v:'rg',pid:V.pid,reg:V.reg};render()},
  rg(d){V={v:'rg',pid:V.pid,reg:d.r};render()},
- cod(){const o=$('cod');o.innerHTML='<div class="codbar"><button class="sm" data-a="codx">‹ Volver al test</button></div>';const f=document.createElement('iframe');f.title='Estímulos reactivos';f.allow='autoplay';f.srcdoc=COD;o.appendChild(f);o.style.display='flex'},
- codx(){const o=$('cod');o.innerHTML='';o.style.display='none'},
+ cod(){const o=$('cod');o.innerHTML='<div class="codbar"><button class="sm" data-a="codx">‹ Volver al test</button></div>';const f=document.createElement('iframe');f.title='Estímulos reactivos';f.allow='autoplay';f.srcdoc=COD;o.appendChild(f);o.style.display='flex';codOpen=true;try{history.pushState({s:snap(),m:0,c:1},'')}catch(e){}},
+ codx(){if(codOpen){try{history.back()}catch(e){codClose()}}else codClose()},
  ed(){M=mDesc(T(V.tid));render()},
  sd(){T(V.tid).desc=fv('e_x');const m=parseFloat(fv('e_m').replace(',','.'));T(V.tid).mdc=m>0?m:null;persist();M='';render()},
  er(d){M=mRec(S.recs.find(r=>r.id===d.id));render()},
@@ -508,6 +516,17 @@ addEventListener('message',e=>{const d=e.data,f=document.querySelector('#cod ifr
  e.source.postMessage({cod:'saved'},'*');render()});
 document.addEventListener('focusin',e=>{if(e.target.id==='f_d')sug()});
 setInterval(()=>{cdTick();if(tm.run){const e=$('tm');if(e)e.textContent=((performance.now()-tm.t0)/1000).toFixed(2)}},30);
+addEventListener('popstate',e=>{
+ if(codOpen){codClose();return}
+ const s=e.state&&e.state.s;restoring=true;
+ if(s){V.v=s.v;V.pid=s.pid;V.reg=s.reg;V.tid=s.tid}else{V.v='p'}
+ if(V.pid&&!P(V.pid)){V.v='p';V.pid=undefined}
+ if(V.v==='t'&&!(V.tid&&T(V.tid)))V.v='rg';
+ if(V.v==='t'&&!V.date)V.date=today();
+ if(V.v==='p'&&V.q==null)V.q='';
+ M='';tm={run:false,t0:0,el:0};cd.run=false;render();restoring=false});
+try{history.replaceState({s:snap(),m:0},'')}catch(e){}
+lastKey=navKey();
 render();
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
